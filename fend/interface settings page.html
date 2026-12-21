@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль — Curs Bee</title>
+    <link rel="icon" href="CursBee_logo.svg" type="image/png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #FFFBF1;
+            font-family: Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            color: #320F03;
+        }
+
+        /* Левая панель */
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background-color: #320F03;
+            color: #FFFBF1;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: none;
+            color: #FFFBF1;
+            font-size: 32px;
+            text-align: left;
+            padding: 16px 20px 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .back-btn:hover {
+            opacity: 0.75;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            font-size: 32px;
+            color: #FFFBF1;
+            text-decoration: none;
+            border: none;
+            border-top: 2px solid #FFFBF1;
+            border-bottom: 2px solid #FFFBF1;
+            border-left: none;
+            border-right: none;
+            margin-top: -2px;
+            cursor: pointer;
+            background: transparent;
+            font-family: Georgia, serif;
+            width: 100%;
+            text-align: left;
+            transition: background-color 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 251, 241, 0.08);
+        }
+
+        .nav-item.active {
+            background-color: rgba(255, 251, 241, 0.05);
+        }
+
+        .version {
+            margin-top: auto;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 28px;
+            line-height: 1.15;
+            padding: 20px 10px;
+            color: #FFFBF1;
+        }
+
+        /* Основная область */
+        .content {
+            flex: 1;
+            padding: 24px 40px 40px;
+            max-width: 1000px;
+        }
+
+        .profile-view,
+        .security-view {
+            width: 100%;
+        }
+
+        .security-view {
+            display: none;
+        }
+
+        .security-view.active {
+            display: block;
+        }
+
+        .profile-view.active {
+            display: block;
+        }
+
+        .profile-view.hidden {
+            display: none;
+        }
+
+        /* Профиль */
+        .top-row {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .avatar {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #d9d9d9;
+            flex-shrink: 0;
+        }
+
+        .photo-url-block {
+            flex: 1;
+            min-width: 280px;
+            max-width: 520px;
+        }
+
+        .photo-url-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .url-input {
+            flex: 1;
+            height: 54px;
+            padding: 0 18px;
+            border: 3px solid #320F03;
+            border-radius: 14px;
+            background: transparent;
+            font-family: Arial, sans-serif;
+            font-size: 28px;
+            color: #320F03;
+            outline: none;
+        }
+
+        .url-input::placeholder {
+            color: #BBABA2;
+        }
+
+        .apply-photo-btn {
+            width: 54px;
+            height: 54px;
+            border: none;
+            border-radius: 14px;
+            background-color: #70C658;
+            color: #FFFBF1;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .apply-photo-btn:hover {
+            background-color: #70C658;
+        }
+
+        .apply-photo-btn:active {
+            transform: scale(0.96);
+        }
+
+        .photo-error {
+            margin-top: 12px;
+            margin-left: 30px;
+            font-family: Arial, sans-serif;
+            font-size: 17px;
+            color: #BBABA2;
+            line-height: 1.35;
+            display: none;
+            max-width: 360px;
+        }
+
+        .photo-error.visible {
+            display: block;
+        }
+
+        .profile-info {
+            margin-top: 20px;
+        }
+
+        .editable-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .name-value {
+            font-family: Arial, sans-serif;
+            font-size: 44px;
+            color: #320F03;
+            outline: none;
+        }
+
+        .email-value {
+            font-family: Arial, sans-serif;
+            font-size: 24px;
+            color: #BBABA2;
+            outline: none;
+        }
+
+        .edit-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            color: #BBABA2;
+            transition: color 0.2s;
+        }
+
+        .edit-btn:hover {
+            color: #320F03;
+        }
+
+        .edit-btn svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .account-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .delete-btn {
+            background-color: #2b0d02;
+            color: #FFFBF1;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 34px;
+            font-family: Arial, sans-serif;
+            font-size: 30px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: #45180a;
+        }
+
+        .confirm-btn {
+            background-color: #63be47;
+            color: #FFFBF1;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 30px;
+            font-family: Arial, sans-serif;
+            font-size: 26px;
+            cursor: pointer;
+            display: none;
+            transition: background-color 0.2s;
+        }
+
+        .confirm-btn.visible {
+            display: inline-block;
+        }
+
+        .confirm-btn:hover {
+            background-color: #52a53a;
+        }
+
+        /* Безопасность */
+        .security-title {
+            font-family: Arial, sans-serif;
+            font-size: 32px;
+            color: #BBABA2;
+            margin-bottom: 14px;
+        }
+
+        .security-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 360px;
+        }
+
+        .security-input {
+            width: 100%;
+            height: 54px;
+            padding: 0 18px;
+            border: 3px solid #320F03;
+            border-radius: 14px;
+            background: transparent;
+            font-family: Arial, sans-serif;
+            font-size: 26px;
+            color: #320F03;
+            outline: none;
+        }
+
+        .security-input::placeholder {
+            color: #BBABA2;
+        }
+
+        .security-bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 2px;
+        }
+
+        .forgot-link {
+            background: transparent;
+            border: none;
+            font-family: Arial, sans-serif;
+            font-size: 24px;
+            color: #BBABA2;
+            cursor: pointer;
+            padding: 4px 0;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: #320F03;
+        }
+
+        .security-apply-btn {
+            width: 54px;
+            height: 54px;
+            border: none;
+            border-radius: 14px;
+            background-color: #63be47;
+            color: #FFFBF1;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .security-apply-btn:hover {
+            background-color: #52a53a;
+        }
+
+        .security-apply-btn:active {
+            transform: scale(0.96);
+        }
+
+        .security-status {
+            margin-top: 18px;
+            max-width: 360px;
+            font-family: Arial, sans-serif;
+            font-size: 17px;
+            line-height: 1.35;
+            color: #BBABA2;
+            display: none;
+        }
+
+        .security-status.visible {
+            display: block;
+        }
+
+        .security-status.success {
+            color: #63be47;
+        }
+
+        .security-status.error {
+            color: #BBABA2;
+        }
+
+        .security-message {
+            margin-top: 22px;
+            max-width: 360px;
+            font-family: Arial, sans-serif;
+            font-size: 17px;
+            color: #BBABA2;
+            line-height: 1.35;
+            display: none;
+        }
+
+        .security-message.visible {
+            display: block;
+        }
+
+        /* Окно удаления */
+        .delete-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(50, 15, 3, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+
+        .delete-modal-overlay.open {
+            display: flex;
+        }
+
+        .delete-modal {
+            background: #FFFBF1;
+            border: 4px solid #320F03;
+            border-radius: 16px;
+            padding: 28px 30px;
+            width: 100%;
+            max-width: 440px;
+            color: #320F03;
+            text-align: center;
+        }
+
+        .delete-modal h3 {
+            font-family: Georgia, serif;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .delete-modal p {
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            color: #6b5347;
+            margin-bottom: 18px;
+        }
+
+        .modal-password {
+            width: 100%;
+            height: 50px;
+            padding: 0 14px;
+            border: 2px solid #320F03;
+            border-radius: 10px;
+            background: transparent;
+            font-family: Arial, sans-serif;
+            font-size: 20px;
+            color: #320F03;
+            outline: none;
+            margin-bottom: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            cursor: pointer;
+            border: 2px solid #320F03;
+            background: transparent;
+            color: #320F03;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .modal-btn.confirm {
+            background: #2b0d02;
+            color: #FFFBF1;
+            border-color: #2b0d02;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <button type="button" class="back-btn" id="backBtn" title="Назад">←</button>
+
+        <button type="button" class="nav-item active" id="profileNavBtn">Профиль</button>
+        <button type="button" class="nav-item" id="securityNavBtn">Безопасность</button>
+        <button type="button" class="nav-item" id="githubBtn">
+            <span>GitHub</span>
+            <span>→</span>
+        </button>
+
+        <div class="version">version<br>0.150</div>
+    </aside>
+
+    <main class="content">
+        <section class="profile-view active" id="profileView">
+            <div class="top-row">
+                <img src="https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg"
+                     alt="Аватар" class="avatar" id="avatarImg">
+
+                <div class="photo-url-block">
+                    <div class="photo-url-row">
+                        <input type="text" class="url-input" id="photoUrlInput"
+                               placeholder="Ссылка на фото" autocomplete="off">
+                        <button type="button" class="apply-photo-btn" id="applyPhotoBtn" title="Применить">✓</button>
+                    </div>
+
+                    <div class="photo-error" id="photoError">
+                        Ссылка не правильная
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-info">
+                <div class="editable-line">
+                    <div class="name-value" id="nameValue" contenteditable="false">Имя</div>
+                    <button type="button" class="edit-btn" id="editNameBtn" title="Изменить имя">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.42l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.82z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="editable-line">
+                    <div class="email-value" id="emailValue" contenteditable="false">Почта@gmail.com</div>
+                    <button type="button" class="edit-btn" id="editEmailBtn" title="Изменить почту">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.42l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.82z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="account-actions">
+                    <button type="button" class="delete-btn" id="deleteAccountBtn">Удалить аккаунт</button>
+                    <button type="button" class="confirm-btn" id="confirmChangesBtn">Подтвердить изменения</button>
+                </div>
+            </div>
+        </section>
+        <section class="security-view" id="securityView">
+            <div class="security-title">Пароль</div>
+
+            <div class="security-form">
+                <input type="password" class="security-input" id="currentPasswordInput"
+                       placeholder="Пароль" autocomplete="off">
+                <input type="password" class="security-input" id="newPasswordInput"
+                       placeholder="Новый пароль" autocomplete="off">
+
+                <div class="security-bottom-row">
+                    <button type="button" class="forgot-link" id="forgotPasswordBtn">Забыл пароль</button>
+                    <button type="button" class="security-apply-btn" id="securityApplyBtn" title="Применить">✓</button>
+                </div>
+            </div>
+
+            <div class="security-status" id="securityStatus"></div>
+
+            <div class="security-message" id="securityMessage">
+                Отправилось письмо на почту со сбросом пароля
+            </div>
+        </section>
+    </main>
+    <div class="delete-modal-overlay" id="deleteModalOverlay">
+        <div class="delete-modal">
+            <h3>Вы уверены?</h3>
+            <p>Подтвердите удаление аккаунта, введя пароль</p>
+            <input type="password" class="modal-password" id="deletePasswordInput"
+                   placeholder="Пароль" autocomplete="off">
+            <div class="modal-actions">
+                <button type="button" class="modal-btn" id="cancelDeleteBtn">Отмена</button>
+                <button type="button" class="modal-btn confirm" id="confirmDeleteBtn">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const backBtn = document.getElementById('backBtn');
+        const githubBtn = document.getElementById('githubBtn');
+
+        const profileNavBtn = document.getElementById('profileNavBtn');
+        const securityNavBtn = document.getElementById('securityNavBtn');
+
+        const profileView = document.getElementById('profileView');
+        const securityView = document.getElementById('securityView');
+
+        const avatarImg = document.getElementById('avatarImg');
+        const photoUrlInput = document.getElementById('photoUrlInput');
+        const applyPhotoBtn = document.getElementById('applyPhotoBtn');
+        const photoError = document.getElementById('photoError');
+
+        const nameValue = document.getElementById('nameValue');
+        const emailValue = document.getElementById('emailValue');
+        const editNameBtn = document.getElementById('editNameBtn');
+        const editEmailBtn = document.getElementById('editEmailBtn');
+
+        const confirmChangesBtn = document.getElementById('confirmChangesBtn');
+
+        const deleteAccountBtn = document.getElementById('deleteAccountBtn');
+        const deleteModalOverlay = document.getElementById('deleteModalOverlay');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const deletePasswordInput = document.getElementById('deletePasswordInput');
+
+        const currentPasswordInput = document.getElementById('currentPasswordInput');
+        const newPasswordInput = document.getElementById('newPasswordInput');
+        const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+        const securityApplyBtn = document.getElementById('securityApplyBtn');
+        const securityMessage = document.getElementById('securityMessage');
+        const securityStatus = document.getElementById('securityStatus');
+
+        function showProfile() {
+            profileView.classList.add('active');
+            profileView.classList.remove('hidden');
+            securityView.classList.remove('active');
+            profileNavBtn.classList.add('active');
+            securityNavBtn.classList.remove('active');
+            securityMessage.classList.remove('visible');
+            securityStatus.classList.remove('visible', 'success', 'error');
+        }
+
+        function showSecurity() {
+            profileView.classList.remove('active');
+            profileView.classList.add('hidden');
+            securityView.classList.add('active');
+            securityNavBtn.classList.add('active');
+            profileNavBtn.classList.remove('active');
+            securityMessage.classList.remove('visible');
+            securityStatus.classList.remove('visible', 'success', 'error');
+        }
+
+        profileNavBtn.addEventListener('click', showProfile);
+        securityNavBtn.addEventListener('click', showSecurity);
+
+        backBtn.addEventListener('click', () => {
+            window.location.href = 'interface.html';
+        });
+
+        githubBtn.addEventListener('click', () => {
+            window.open('https://github.com/AfaAe/Curs-Bee', '_blank');
+        });
+
+        //Профиль
+        let initialName = nameValue.textContent.trim();
+        let initialEmail = emailValue.textContent.trim();
+        let initialAvatar = avatarImg.src;
+        let pendingAvatar = null;
+
+        function checkChanges() {
+            const changed =
+                nameValue.textContent.trim() !== initialName ||
+                emailValue.textContent.trim() !== initialEmail ||
+                pendingAvatar !== null;
+
+            confirmChangesBtn.classList.toggle('visible', changed);
+        }
+
+        applyPhotoBtn.addEventListener('click', () => {
+            const url = photoUrlInput.value.trim();
+
+            if (!url) {
+                photoError.classList.add('visible');
+                return;
+            }
+
+            const testImg = new Image();
+
+            testImg.onload = () => {
+                avatarImg.src = url;
+                pendingAvatar = url;
+                photoError.classList.remove('visible');
+                checkChanges();
+            };
+
+            testImg.onerror = () => {
+                photoError.classList.add('visible');
+            };
+
+            testImg.src = url;
+        });
+
+        function setupEditable(btn, element) {
+            btn.addEventListener('click', () => {
+                const isEditing = element.getAttribute('contenteditable') === 'true';
+
+                if (!isEditing) {
+                    element.setAttribute('contenteditable', 'true');
+                    element.focus();
+
+                    const range = document.createRange();
+                    range.selectNodeContents(element);
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                } else {
+                    element.setAttribute('contenteditable', 'false');
+                    checkChanges();
+                }
+            });
+
+            element.addEventListener('blur', () => {
+                element.setAttribute('contenteditable', 'false');
+                checkChanges();
+            });
+
+            element.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    element.blur();
+                }
+            });
+
+            element.addEventListener('input', checkChanges);
+        }
+
+        setupEditable(editNameBtn, nameValue);
+        setupEditable(editEmailBtn, emailValue);
+
+        confirmChangesBtn.addEventListener('click', () => {
+            const newName = nameValue.textContent.trim();
+            const newEmail = emailValue.textContent.trim();
+
+            try {
+                if (newName !== initialName) localStorage.setItem('profileName', newName);
+                if (newEmail !== initialEmail) localStorage.setItem('profileEmail', newEmail);
+                if (pendingAvatar) localStorage.setItem('profileAvatar', pendingAvatar);
+            } catch (e) {}
+
+            initialName = newName;
+            initialEmail = newEmail;
+            initialAvatar = avatarImg.src;
+            pendingAvatar = null;
+
+            confirmChangesBtn.classList.remove('visible');
+        });
+
+        //Удаление аккаунта
+        deleteAccountBtn.addEventListener('click', () => {
+            deleteModalOverlay.classList.add('open');
+            deletePasswordInput.value = '';
+            deletePasswordInput.focus();
+        });
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModalOverlay.classList.remove('open');
+        });
+
+        deleteModalOverlay.addEventListener('click', (e) => {
+            if (e.target === deleteModalOverlay) {
+                deleteModalOverlay.classList.remove('open');
+            }
+        });
+
+        confirmDeleteBtn.addEventListener('click', () => {
+            const pwd = deletePasswordInput.value.trim();
+            if (!pwd) {
+                alert('Введите пароль');
+                return;
+            }
+            deleteModalOverlay.classList.remove('open');
+            window.location.href = 'interface login page.html';
+        });
+
+        //Безопасность
+        function showSecurityStatus(text, type) {
+            securityStatus.textContent = text;
+            securityStatus.classList.remove('success', 'error');
+            securityStatus.classList.add('visible', type);
+        }
+
+        forgotPasswordBtn.addEventListener('click', () => {
+            securityMessage.classList.add('visible');
+            securityStatus.classList.remove('visible', 'success', 'error');
+        });
+
+        securityApplyBtn.addEventListener('click', () => {
+            const cur = currentPasswordInput.value.trim();
+            const nw = newPasswordInput.value.trim();
+
+            if (!cur || !nw) {
+                showSecurityStatus('Не все поля заполнены', 'error');
+                return;
+            }
+
+            currentPasswordInput.value = '';
+            newPasswordInput.value = '';
+
+            showSecurityStatus('Пароль изменен', 'success');
+        });
+
+        //Загрузка сохранённых данных
+        try {
+            const savedAvatar = localStorage.getItem('profileAvatar');
+            if (savedAvatar) {
+                avatarImg.src = savedAvatar;
+                initialAvatar = savedAvatar;
+            }
+            const savedName = localStorage.getItem('profileName');
+            if (savedName) {
+                nameValue.textContent = savedName;
+                initialName = savedName;
+            }
+            const savedEmail = localStorage.getItem('profileEmail');
+            if (savedEmail) {
+                emailValue.textContent = savedEmail;
+                initialEmail = savedEmail;
+            }
+        } catch (e) {}
+    </script>
+</body>
+</html>
