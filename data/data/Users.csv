@@ -1,0 +1,9 @@
+﻿id;login;name;email;password;role_id;date;group_name;interests
+1;ivan_stud;Козлов Иван Андреевич;ivan.kozlova@edu.ru;$2b$12$Z1X2C3V4B5N6M7A8S9D0F1;1;12.09.2025;Группа ИС-21(Студент);"Python;SQL;Веб-разработка"
+2;maria_learn;Власова Мария Сергеевна;maria.vlasova@mail.ru;$2b$12$G2H3J4K5L6Q7W8E9R0T1Y2;1;04.10.2025;Группа ДЗ-14 (Студент);"UI/UZ дизайн; Figma; Типографика"
+3;prof_sokolov;Соколов Алексей Викторович;a.sokolov@academy.ru;$2b$12$U3I4O5P6A7S8D9F0G1H2J3;2;10.08.2025;Кафедра программной инженерии (Senior Backend);"Python; PostgreSQL;Архитектура БД"
+4;prof_orlova;Орлова Елена Дмитриевна;e.orlova@academy.ru;$2b$12$K4L5Z6X7C8V9B0N1M2Q3W4;2;15.08.2025;Школа цифрового дизайна (Арт-директор);"UI/UZ дизайн; Прототипирование; Графика"
+5;admin_karpov;Карпов Дмитрий Олегович;d.karpov@academy.ru;$2b$12$E5R6T7Y8U9I0O1P2A3S4D5;3;01.08.2025;Администрация;
+6;alex_dev99;Панов Алескандр Игоревич;alex.panov@yandex.ru;$2b$12$F6G7H8J9K0L1Z2X3C4V5B6;1;18.11.2025;Группа ПИ-32(Студент);"JavaScript; React; REST API"
+7;prof_belov;Белов Максим Николаевич;m.belov@academy.ru;$2b$12$N7M8Q9W0E1R2T3Y4U5I6O7;2;01.09.2025;Кафедраанализа данных (Data Scientist);"Аналитика данных; SQL; Machine Learning"
+8;olga_ux;Тарасова Ольга Павловна;olga.tarasova@bk.ru;$2b$12$P8A9S0D1F2G3H4J5K6L7Z8;1;20.01.2026;Самостоятельное обучение;"Аналитика данных; Python; Excel"

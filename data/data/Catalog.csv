@@ -1,0 +1,5 @@
+﻿id;prof_id;curs_name;category_id;curs_complexity;curs_desc;curs_image
+1;3;Основы Python и баз данных;1;1;Практический курс по разработке на Python и проектированию реляционных БД в ЗНФ.;https://i.pinimg.com/736x/20/09/9f/20099f423c3717f6b028c29e4fe6fadf.jpg
+2;4;UI/UX дизайн с нуля;2;1;Полный цикл создания удобных веб- и мобильных интерфейсов в Figma;https://i.pinimg.com/736x/c9/34/f3/c934f340d871b0a2814be25221b1ebf2.jpg
+3;3;Архитектура REST API;1;4;Проектирование, документация, авторизация JWT и тестирование масштабируемых API.;https://i.pinimg.com/736x/6b/92/f8/6b92f8edbf9318fc9a3e3de712d86283.jpg
+4;7;SQL для анаоитики данных;3;3;Оконные функции, СТЕ, когортный анализ и оптимизация аналитических запросов.;https://i.pinimg.com/736x/ec/4b/78/ec4b78cefae7d3dfaf7d9e62751e4f25.jpg
