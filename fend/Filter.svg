@@ -1,0 +1,23 @@
+<svg width="706" height="572" viewBox="0 0 706 572" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M51 104H137" stroke-width="35" stroke-linecap="round" stroke="#320F03"/>
+<path d="M275 104L671 104" stroke-width="35" stroke-linecap="round" stroke="#320F03"/>
+<mask id="stroke0_11_23" maskUnits="userSpaceOnUse" x="126" y="27" width="152" height="155" fill="black">
+<rect fill="white" x="126" y="27" width="152" height="155"/>
+<path d="M243 104.5C243 127.972 224.644 147 202 147C179.356 147 161 127.972 161 104.5C161 81.0279 179.356 62 202 62C224.644 62 243 81.0279 243 104.5Z"/>
+</mask>
+<ellipse cx="202" cy="104.5" rx="41" ry="42.5" stroke-width="70" stroke="#320F03" mask="url(#stroke0_11_23)"/>
+<path d="M676 285H590" stroke-width="35" stroke-linecap="round" stroke="#320F03"/>
+<path d="M452 285L56 285" stroke-width="35" stroke-linecap="round" stroke="#320F03"/>
+<mask id="stroke1_11_23" maskUnits="userSpaceOnUse" x="449" y="208" width="152" height="155" fill="black">
+<rect fill="white" x="449" y="208" width="152" height="155"/>
+<path d="M484 285.5C484 308.972 502.356 328 525 328C547.644 328 566 308.972 566 285.5C566 262.028 547.644 243 525 243C502.356 243 484 262.028 484 285.5Z"/>
+</mask>
+<ellipse cx="525" cy="285.5" rx="41" ry="42.5" stroke-width="70" stroke="#320F03" mask="url(#stroke1_11_23)"/>
+<path d="M56 466H142" stroke-width="35" stroke-linecap="round" stroke="#320F03"/>
+<path d="M280 466L676 466" stroke-width="35" stroke-linecap="round" stroke="#320F03"/>
+<mask id="stroke2_11_23" maskUnits="userSpaceOnUse" x="131" y="389" width="152" height="155" fill="black">
+<rect fill="white" x="131" y="389" width="152" height="155"/>
+<path d="M248 466.5C248 489.972 229.644 509 207 509C184.356 509 166 489.972 166 466.5C166 443.028 184.356 424 207 424C229.644 424 248 443.028 248 466.5Z"/>
+</mask>
+<ellipse cx="207" cy="466.5" rx="41" ry="42.5" stroke-width="70" stroke="#320F03" mask="url(#stroke2_11_23)"/>
+</svg>
