@@ -3,7 +3,7 @@ from sqlalchemy.orm import *
 import csv
 from datetime import datetime
 
-engine = create_engine("sqlite:///data.db", echo = True)
+engine = create_engine("sqlite:///data.db")
 
 class Base(DeclarativeBase): pass
 
