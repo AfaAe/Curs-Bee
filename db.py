@@ -1,10 +1,21 @@
-from  sqlalchemy import *
+from sqlalchemy import *
 from sqlalchemy.orm import *
 import csv
 from datetime import datetime
 import re
+import sys
+import os
 
-engine = create_engine("sqlite:///data.db")
+
+def _base_dir() -> str:
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+BASE_DIR = _base_dir()
+engine = create_engine(f"sqlite:///{os.path.join(BASE_DIR, 'data.db')}")
+
 
 @event.listens_for(engine, "connect")
 def set_sqlite_pragma(dbapi_connection, connection_record):
@@ -12,117 +23,131 @@ def set_sqlite_pragma(dbapi_connection, connection_record):
     cursor.execute("PRAGMA foreign_keys=ON;")
     cursor.close()
 
+
 class Base(DeclarativeBase): pass
+
 
 class roles(Base):
     __tablename__ = "roles"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
-    title = Column(Text,nullable=False)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    title = Column(Text, nullable=False)
+
 
 class users(Base):
     __tablename__ = "users"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
-    login = Column(Text,nullable=False, unique=True)
-    name = Column(Text,nullable=False)
-    email = Column(Text,nullable=False, unique=True)
-    password = Column(Text,nullable=False)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    login = Column(Text, nullable=False, unique=True)
+    name = Column(Text, nullable=False)
+    email = Column(Text, nullable=False, unique=True)
+    password = Column(Text, nullable=False)
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
-    date = Column(DateTime,nullable=False)
-    group_name = Column(Text,nullable=False)
-    interests = Column(Text,nullable=True)
+    date = Column(DateTime, nullable=False)
+    group_name = Column(Text, nullable=False)
+    interests = Column(Text, nullable=True)
+
 
 class category(Base):
     __tablename__ = "category"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
-    title = Column(Text,nullable=False)
-    category_desc = Column(Text,nullable=False)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    title = Column(Text, nullable=False)
+    category_desc = Column(Text, nullable=False)
+
 
 class catalog(Base):
     __tablename__ = "catalog"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     prof_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    curs_name = Column(Text,nullable=False)
+    curs_name = Column(Text, nullable=False)
     category_id = Column(Integer, ForeignKey("category.id"), nullable=False)
-    curs_complexity = Column(Integer,nullable=False)
-    curs_desc = Column(Text,nullable=False, default="Тут пока ничего нет")
-    curs_image = Column(Text,nullable=False)
-    rating = Column(Float,nullable=False, default=0.0)
+    curs_complexity = Column(Integer, nullable=False)
+    curs_desc = Column(Text, nullable=False, default="Тут пока ничего нет")
+    curs_image = Column(Text, nullable=False)
+    rating = Column(Float, nullable=False, default=0.0)
+
 
 class modules(Base):
     __tablename__ = "modules"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     curs_id = Column(Integer, ForeignKey("catalog.id"), nullable=False)
-    title = Column(Text,nullable=False)
-    num = Column(Integer,nullable=False)
+    title = Column(Text, nullable=False)
+    num = Column(Integer, nullable=False)
+
 
 class lessons(Base):
     __tablename__ = "lessons"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     module_id = Column(Integer, ForeignKey("modules.id"), nullable=False)
-    title = Column(Text,nullable=False)
-    num = Column(Integer,nullable=False)
-    time_minutes = Column(Integer,nullable=False)
+    title = Column(Text, nullable=False)
+    num = Column(Integer, nullable=False)
+    time_minutes = Column(Integer, nullable=False)
+
 
 class texts(Base):
     __tablename__ = "texts"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False)
-    content = Column(Text,nullable=False)
+    content = Column(Text, nullable=False)
+
 
 class images(Base):
     __tablename__ = "images"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False)
-    image_url = Column(Text,nullable=True)
-    image_size = Column(Text,nullable=True)
+    image_url = Column(Text, nullable=True)
+    image_size = Column(Text, nullable=True)
+
 
 class reviews(Base):
     __tablename__ = "reviews"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     curs_id = Column(Integer, ForeignKey("catalog.id"), nullable=False)
     stud_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    mark = Column(Integer,nullable=False, default=0)
-    feedback_text = Column(Text,nullable=True)
-    mod_status = Column(Integer,nullable=False)
-    date = Column(DateTime,nullable=False)
+    mark = Column(Integer, nullable=False, default=0)
+    feedback_text = Column(Text, nullable=True)
+    mod_status = Column(Integer, nullable=False)
+    date = Column(DateTime, nullable=False)
+
 
 class status(Base):
     __tablename__ = "status"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
-    title = Column(Text,nullable=False)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    title = Column(Text, nullable=False)
+
 
 class enrollments(Base):
     __tablename__ = "enrollments"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     stud_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     curs_id = Column(Integer, ForeignKey("catalog.id"), nullable=False)
     status_id = Column(Integer, ForeignKey("status.id"), nullable=False)
-    date = Column(DateTime,nullable=False)
-    complete_lessons = Column(Text,nullable=True)
-    num_of_lessons = Column(Integer,nullable=False)
-    progress_lessons = Column(Float,nullable=False)
-
+    date = Column(DateTime, nullable=False)
+    complete_lessons = Column(Text, nullable=True)
+    num_of_lessons = Column(Integer, nullable=False)
+    progress_lessons = Column(Float, nullable=False)
 
 
 class progress(Base):
     __tablename__ = "progress"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     stud_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False)
-    date = Column(DateTime,nullable=False)
+    date = Column(DateTime, nullable=False)
 
 
 Base.metadata.create_all(engine)
 
+
 def read_csv(path):
     rows = []
-    with open(f"data/{path}", encoding="utf-8-sig", newline="") as f:
+    full = os.path.join(BASE_DIR, "data", path)
+    with open(full, encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f, delimiter=";")
         for r in reader:
             if not any((v or "").strip() for v in r.values()):
                 continue
             rows.append({(k or "").strip(): (v or "").strip() for k, v in r.items()})
     return rows
+
 
 def parse_date(s):
     s = s.strip()
@@ -133,8 +158,10 @@ def parse_date(s):
             pass
     raise ValueError(f"Не правильная дата: {s!r}")
 
+
 def login_from(s):
     return s.split("(")[0].strip()
+
 
 COMPLEXITY = {
     "Начальный": 1,
@@ -144,14 +171,25 @@ COMPLEXITY = {
     "Продвинутый": 4,
 }
 MOD_STATUS = {"Одобрен": 1, "На модерации": 0, "Отклонён": 2}
-ROLE_MAP = {"авторизованный студент": "Студент",
-            "преподаватель": "Преподаватель",
-            "администратор": "Администратор"}
-def load_data():
+ROLE_MAP = {
+    "авторизованный студент": "Студент",
+    "преподаватель": "Преподаватель",
+    "администратор": "Администратор",
+}
 
+
+def load_data():
     with engine.begin() as conn:
-        conn.execute(insert(status), [{"title": "Не начат"}, {"title": "В процессе"}, {"title": "Завершён"}])
-        conn.execute(insert(roles), [{"title": "Студент"}, {"title": "Преподаватель"}, {"title": "Администратор"}])
+        conn.execute(insert(status), [
+            {"title": "Не начат"},
+            {"title": "В процессе"},
+            {"title": "Завершён"},
+        ])
+        conn.execute(insert(roles), [
+            {"title": "Студент"},
+            {"title": "Преподаватель"},
+            {"title": "Администратор"},
+        ])
 
     users_rows = read_csv("Courses_Users_import.csv")
     user_by_login = {}
@@ -283,7 +321,6 @@ def load_data():
             "status_id": status_id,
             "date": enr_date,
             "complete_raw": r["Пройденные уроки (номера через ;)"].strip(),
-
         })
 
     progress_date = {}
@@ -373,6 +410,7 @@ def load_data():
             conn.execute(update(catalog).where(catalog.id == curs_id).values(rating=avg))
 
     print("Готово")
+
 
 if __name__ == "__main__":
     load_data()

@@ -585,7 +585,9 @@ def admin_get_users(search: Optional[str] = None):
         return [
             {
                 "id": u.id, "login": u.login, "name": u.name,
-                "email": u.email, "role_id": u.role_id, "group_name": u.group_name
+                "email": u.email, "role_id": u.role_id,
+                "group_name": u.group_name,
+                "interests": u.interests,
             }
             for u in q.all()
         ]
