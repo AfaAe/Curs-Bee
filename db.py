@@ -2,6 +2,7 @@ from  sqlalchemy import *
 from sqlalchemy.orm import *
 import csv
 from datetime import datetime
+import re
 
 engine = create_engine("sqlite:///data.db")
 
@@ -73,7 +74,6 @@ class reviews(Base):
     __tablename__ = "reviews"
     id = Column(Integer, primary_key=True,index=True,autoincrement=True)
     curs_id = Column(Integer, ForeignKey("catalog.id"), nullable=False)
-    prof_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     stud_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     mark = Column(Integer,nullable=False, default=0)
     feedback_text = Column(Text,nullable=True)
@@ -108,136 +108,259 @@ class progress(Base):
 
 Base.metadata.create_all(engine)
 
+def read_csv(path):
+    rows = []
+    with open(f"data/{path}", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f, delimiter=";")
+        for r in reader:
+            if not any((v or "").strip() for v in r.values()):
+                continue
+            rows.append({(k or "").strip(): (v or "").strip() for k, v in r.items()})
+    return rows
+
 def parse_date(s):
     s = s.strip()
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d", "%d.%m.%Y"):
+    for fmt in ("%d.%m.%Y %H:%M", "%d.%m.%Y", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
         try:
             return datetime.strptime(s, fmt)
         except ValueError:
             pass
     raise ValueError(f"Не правильная дата: {s!r}")
 
-def read_csv(path, date_fields=(), int_fields=(), float_fields=(), defaults=None, rename=None):
-    rename = rename or {}
-    defaults = defaults or {}
-    rows = []
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f, delimiter=";")
-        for r in reader:
-            if not any((v or "").strip() for v in r.values()):
-                continue
-            row = {}
-            for k, v in r.items():
-                if k is None:
-                    continue
-                k = k.strip()
-                k = rename.get(k, k)
-                v = (v or "").strip()
-                if v == "":
-                    row[k] = defaults.get(k, None)
-                elif k in date_fields:
-                    row[k] = parse_date(v)
-                elif k in int_fields:
-                    row[k] = int(v)
-                elif k in float_fields:
-                    row[k] = float(v)
-                else:
-                    row[k] = v
-            rows.append(row)
-    return rows
+def login_from(s):
+    return s.split("(")[0].strip()
 
-def insert_rows(model, rows, label=""):
-    if not rows:
-        print(f"{label}: 0 строк")
-        return
-    with engine.begin() as conn:
-        conn.execute(insert(model), rows)
-    print(f"{label}: загружено {len(rows)} строк")
-
-roles_rows = read_csv("data/roles.csv", defaults={"title": ""})
-insert_rows(roles, roles_rows, "roles.csv")
-status_rows = read_csv("data/status.csv", defaults={"title": ""})
-insert_rows(status, status_rows, "status.csv")
-category_rows = read_csv("data/category.csv", defaults={"title": "", "category_desc": ""})
-insert_rows(category, category_rows, "category.csv")
-
-
-users_rows = read_csv("data/users.csv", date_fields=("date",),
-                      defaults={"group_name": "", "interests": None})
-insert_rows(users, users_rows, "users.csv")
-
-
-catalog_rows = read_csv("data/catalog.csv", rename={"curs_id": "id"},
-                        int_fields=("id", "prof_id", "category_id", "curs_complexity"),
-                        float_fields=("rating",),
-                        defaults={"rating": 0.0, "curs_complexity": 1,
-                                  "curs_desc": "", "curs_image": ""})
-for c in catalog_rows:
-    c["rating"] = 0.0
-insert_rows(catalog, catalog_rows, "catalog.csv")
-
-modules_rows = read_csv("data/modules.csv", rename={"module_id": "id"},
-                        int_fields=("id", "curs_id", "num"),
-                        defaults={"num": 0})
-insert_rows(modules, modules_rows, "modules.csv")
-lessons_rows = read_csv("data/lessons.csv", rename={"lesson_id": "id"},
-                        int_fields=("id", "module_id", "num", "time_minutes"),
-                        defaults={"num": 0, "time_minutes": 0})
-insert_rows(lessons, lessons_rows, "lessons.csv")
-texts_rows = read_csv("data/texts.csv", int_fields=("lesson_id",),
-                      defaults={"content": ""})
-insert_rows(texts, texts_rows, "texts.csv")
-
-images_rows = read_csv("data/images.csv", int_fields=("lesson_id",),
-                       defaults={"image_url": None, "image_size": None})
-insert_rows(images, images_rows, "images.csv")
-
-reviews_rows = read_csv("data/reviews.csv", date_fields=("date",),
-                        int_fields=("curs_id", "stud_id", "mark", "mod_status"),
-                        defaults={"mark": 0, "mod_status": 0, "feedback_text": None})
-
-print("catalog_rows:", catalog_rows)
-
-prof_by_curs = {c["id"]: c["prof_id"] for c in catalog_rows}
-for r in reviews_rows:
-    r["prof_id"] = prof_by_curs[r["curs_id"]]
-insert_rows(reviews, reviews_rows, "reviews.csv")
-
-progress_rows = read_csv("data/progress.csv", date_fields=("date",),
-                         int_fields=("stud_id", "lesson_id"))
-insert_rows(progress, progress_rows, "progress.csv")
-
-enrollments_rows = read_csv("data/enrollments.csv", date_fields=("date",),
-                            int_fields=("stud_id", "curs_id", "status_id"))
-
-module_info = {m["id"]: (m["curs_id"], m["num"]) for m in modules_rows}
-lessons_by_curs = {}
-for l in lessons_rows:
-    curs_id, module_num = module_info[l["module_id"]]
-    lessons_by_curs.setdefault(curs_id, []).append((l["id"], module_num, l["num"]))
-
-progress_date = {(p["stud_id"], p["lesson_id"]): p["date"] for p in progress_rows}
-
-for e in enrollments_rows:
-    course_lessons = lessons_by_curs.get(e["curs_id"], [])
-    total = len(course_lessons)
-    done_parts = []
-    for lesson_id, module_num, lesson_num in course_lessons:
-        d = progress_date.get((e["stud_id"], lesson_id))
-        if d is not None and d <= e["date"]:
-            done_parts.append(f"{module_num}.{lesson_num}")
-    e["complete_lessons"] = ";".join(done_parts) if done_parts else None
-    e["num_of_lessons"] = total
-    e["progress_lessons"] = round(len(done_parts) / total * 100, 2) if total else 0.0
-
-insert_rows(enrollments, enrollments_rows, "enrollments.csv")
-rating_by_curs = {}
-for r in reviews_rows:
-    if r["mod_status"] == 1:
-        rating_by_curs.setdefault(r["curs_id"], []).append(r["mark"])
+COMPLEXITY = {
+    "Начальный": 1,
+    "Нормальный": 2,
+    "Средний": 2,
+    "Сложный": 4,
+    "Продвинутый": 4,
+}
+MOD_STATUS = {"Одобрен": 1, "На модерации": 0, "Отклонён": 0}
+ROLE_MAP = {"авторизованный студент": "Студент",
+            "преподаватель": "Преподаватель",
+            "администратор": "Администратор"}
 
 with engine.begin() as conn:
-    for curs_id, marks in rating_by_curs.items():
-        avg = sum(marks) / len(marks)
+    conn.execute(insert(status), [{"title": "Не начат"}, {"title": "В процессе"}, {"title": "Завершён"}])
+    conn.execute(insert(roles), [{"title": "Студент"}, {"title": "Преподаватель"}, {"title": "Администратор"}])
+
+users_rows = read_csv("Courses_Users_import.csv")
+user_by_login = {}
+with engine.begin() as conn:
+    for r in users_rows:
+        login = r["Логин"].strip()
+        if not login:
+            continue
+        role_title = ROLE_MAP.get(r["Роль"].strip(), "Студент")
+        role_id = conn.execute(select(roles.id).where(roles.title == role_title)).scalar_one()
+        row = {
+            "login": login,
+            "name": r["ФИО"].strip(),
+            "email": r["Email"].strip(),
+            "password": r["Пароль (хэш)"].strip(),
+            "role_id": role_id,
+            "date": parse_date(r["Дата регистрации"]),
+            "group_name": r["Специализация/Учебная группа"].strip(),
+            "interests": r["Интересы/Навыки (через ;)"].strip() or None,
+        }
+        res = conn.execute(insert(users).values(**row).returning(users.id))
+        user_by_login[login] = res.scalar_one()
+
+print(f"users: {len(user_by_login)}")
+
+catalog_rows = read_csv("Courses_Catalog_import.csv")
+category_by_title = {}
+with engine.begin() as conn:
+    for r in catalog_rows:
+        title = r["Категория"].strip()
+        if title and title not in category_by_title:
+            res = conn.execute(insert(category).values(
+                title=title, category_desc=r["Описание категории"].strip()
+            ).returning(category.id))
+            category_by_title[title] = res.scalar_one()
+
+print(f"category: {len(category_by_title)}")
+
+catalog_by_name = {}
+module_by_key = {}
+lesson_by_key = {}
+
+with engine.begin() as conn:
+    for r in catalog_rows:
+        curs_name = r["Название курса"].strip()
+        if curs_name in catalog_by_name:
+            curs_id = catalog_by_name[curs_name]
+        else:
+            prof_login = login_from(r["Преподаватель (логин / ФИО)"])
+            prof_id = user_by_login[prof_login]
+            cat_id = category_by_title[r["Категория"].strip()]
+            res = conn.execute(insert(catalog).values(
+                prof_id=prof_id,
+                curs_name=curs_name,
+                category_id=cat_id,
+                curs_complexity=COMPLEXITY.get(r["Уровень сложности"].strip(), 1),
+                curs_desc=r["Описание курса"].strip() or "Тут пока ничего нет",
+                curs_image=r["Ссылка на обложку"].strip() or "",
+                rating=0.0,
+            ).returning(catalog.id))
+            curs_id = res.scalar_one()
+            catalog_by_name[curs_name] = curs_id
+
+        mod_str = r["Модуль (№ и название)"].strip()
+        m = re.match(r"Модуль\s+(\d+)\s*:\s*(.+)", mod_str)
+        if not m:
+            continue
+        mod_num = int(m.group(1))
+        mod_title = m.group(2).strip()
+        key = (curs_id, mod_num)
+        if key not in module_by_key:
+            res = conn.execute(insert(modules).values(
+                curs_id=curs_id, title=mod_title, num=mod_num
+            ).returning(modules.id))
+            module_by_key[key] = res.scalar_one()
+        module_id = module_by_key[key]
+
+        lessons_str = r["Уроки модуля (№: название-длительность мин)"].strip()
+        for part in lessons_str.split(";"):
+            part = part.strip()
+            if not part:
+                continue
+            m2 = re.match(r"(\d+)\.(\d+)\s*:?\s*(.+?)\s*-\s*(\d+)\s*$", part)
+            if not m2:
+                continue
+            lesson_num = int(m2.group(2))
+            lesson_title = m2.group(3).strip()
+            time_min = int(m2.group(4))
+            lkey = (module_id, lesson_num)
+            if lkey not in lesson_by_key:
+                res = conn.execute(insert(lessons).values(
+                    module_id=module_id, title=lesson_title,
+                    num=lesson_num, time_minutes=time_min
+                ).returning(lessons.id))
+                lesson_by_key[lkey] = res.scalar_one()
+
+print(f"catalog: {len(catalog_by_name)}, modules: {len(module_by_key)}, lessons: {len(lesson_by_key)}")
+
+enr_rows = read_csv("Courses_Enrollments_Progress_import.csv")
+status_by_title = {}
+with engine.begin() as conn:
+    for s in conn.execute(select(status.id, status.title)).all():
+        status_by_title[s.title] = s.id
+
+module_id_info = {}
+for (curs_id, mod_num), mid in module_by_key.items():
+    module_id_info[mid] = (curs_id, mod_num)
+
+lessons_by_curs = {}
+for (mid, les_num), lid in lesson_by_key.items():
+    curs_id, mod_num = module_id_info[mid]
+    lessons_by_curs.setdefault(curs_id, []).append((lid, mod_num, les_num))
+
+raw_enr = []
+for r in enr_rows:
+    login = login_from(r["Студент (логин / ФИО)"])
+    if not login or login not in user_by_login:
+        continue
+    stud_id = user_by_login[login]
+    curs_name = r["Курс"].strip()
+    if curs_name not in catalog_by_name:
+        continue
+    curs_id = catalog_by_name[curs_name]
+    status_id = status_by_title[r["Статус обучения"].strip()]
+    enr_date = parse_date(r["Дата записи"])
+    raw_enr.append({
+        "stud_id": stud_id,
+        "curs_id": curs_id,
+        "status_id": status_id,
+        "date": enr_date,
+    })
+
+progress_date = {}
+for r, raw in zip(enr_rows, raw_enr):
+    complete_raw = r["Пройденные уроки (номера через ;)"].strip()
+    if not complete_raw:
+        continue
+    for token in complete_raw.split(";"):
+        token = token.strip()
+        if not token:
+            continue
+        mm = re.match(r"(\d+)\.(\d+)", token)
+        if not mm:
+            continue
+        mod_num, les_num = int(mm.group(1)), int(mm.group(2))
+        mid = module_by_key.get((raw["curs_id"], mod_num))
+        if mid is None:
+            continue
+        lid = lesson_by_key.get((mid, les_num))
+        if lid is None:
+            continue
+        key = (raw["stud_id"], lid)
+        if key not in progress_date:
+            progress_date[key] = raw["date"]
+
+with engine.begin() as conn:
+    for (stud_id, lid), d in progress_date.items():
+        conn.execute(insert(progress).values(
+            stud_id=stud_id, lesson_id=lid, date=d
+        ))
+
+with engine.begin() as conn:
+    for raw in raw_enr:
+        course_lessons = lessons_by_curs.get(raw["curs_id"], [])
+        total = len(course_lessons)
+        done_parts = []
+        for lid, mod_num, les_num in course_lessons:
+            d = progress_date.get((raw["stud_id"], lid))
+            if d is not None and d <= raw["date"]:
+                done_parts.append(f"{mod_num}.{les_num}")
+        complete_str = ";".join(done_parts) if done_parts else None
+        progress_val = round(len(done_parts) / total * 100, 2) if total else 0.0
+
+        conn.execute(insert(enrollments).values(
+            stud_id=raw["stud_id"],
+            curs_id=raw["curs_id"],
+            status_id=raw["status_id"],
+            date=raw["date"],
+            complete_lessons=complete_str,
+            num_of_lessons=total,
+            progress_lessons=progress_val,
+        ))
+
+print(f"enrollments: {len(raw_enr)}, progress: {len(progress_date)}")
+
+rev_rows = read_csv("Courses_Reviews_import.csv")
+
+with engine.begin() as conn:
+    for r in rev_rows:
+        login = r["Автор отзыва(логин)"].strip()
+        if not login or login not in user_by_login:
+            continue
+        stud_id = user_by_login[login]
+
+        curs_name = r["Курс"].strip()
+        if curs_name not in catalog_by_name:
+            continue
+        curs_id = catalog_by_name[curs_name]
+
+        conn.execute(insert(reviews).values(
+            curs_id=curs_id,
+            stud_id=stud_id,
+            mark=int(r["Оценка(1-5)"] or 0),
+            feedback_text=r["Текст отзыва"].strip() or None,
+            mod_status=MOD_STATUS.get(r["Статус модерации"].strip(), 0),
+            date=parse_date(r["Дата отзыва"]),
+        ))
+
+print("reviews загружены")
+
+with engine.begin() as conn:
+    for curs_id in catalog_by_name.values():
+        marks = [m for (m,) in conn.execute(
+            select(reviews.mark).where(reviews.curs_id == curs_id, reviews.mod_status == 1)
+        ).all()]
+        avg = sum(marks) / len(marks) if marks else 0.0
         conn.execute(update(catalog).where(catalog.id == curs_id).values(rating=avg))
+
 print("Готово")
