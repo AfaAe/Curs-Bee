@@ -1,4 +1,5 @@
 from  sqlalchemy import *
+from sqlalchemy import event
 from sqlalchemy.orm import *
 import csv
 from datetime import datetime
@@ -30,6 +31,8 @@ class users(Base):
     date = Column(DateTime,nullable=False)
     group_name = Column(Text,nullable=False)
     interests = Column(Text,nullable=True)
+    user_image = Column(Text, nullable=True)
+
 
 class category(Base):
     __tablename__ = "category"
@@ -47,6 +50,8 @@ class catalog(Base):
     curs_desc = Column(Text,nullable=False, default="Тут пока ничего нет")
     curs_image = Column(Text,nullable=False)
     rating = Column(Float,nullable=False, default=0.0)
+    mod_status = Column(Integer, nullable=False, default=0)
+
 
 class modules(Base):
     __tablename__ = "modules"
@@ -69,12 +74,6 @@ class texts(Base):
     lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False)
     content = Column(Text,nullable=False)
 
-class images(Base):
-    __tablename__ = "images"
-    id = Column(Integer, primary_key=True,index=True,autoincrement=True)
-    lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False)
-    image_url = Column(Text,nullable=True)
-    image_size = Column(Text,nullable=True)
 
 class reviews(Base):
     __tablename__ = "reviews"
@@ -211,6 +210,8 @@ def load_data():
                     curs_desc=r["Описание курса"].strip() or "Тут пока ничего нет",
                     curs_image=r["Ссылка на обложку"].strip() or "",
                     rating=0.0,
+                    mod_status=1,
+
                 ).returning(catalog.id))
                 curs_id = res.scalar_one()
                 catalog_by_name[curs_name] = curs_id
