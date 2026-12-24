@@ -214,6 +214,17 @@ namespace Curs_Bee
             };
             edit.Click += (s, e) =>
             {
+                var fullCourse = AppData.Catalog.FirstOrDefault(c => c.Title == course.Title);
+
+                if (fullCourse == null)
+                {
+                    MessageBox.Show("Курс не найден в каталоге");
+                    return;
+                }
+
+                var form = new CursRedact(fullCourse);
+                form.Show();
+                this.Hide();
             };
 
             var go = new Label
@@ -227,6 +238,16 @@ namespace Curs_Bee
             };
             go.Click += (s, e) =>
             {
+                var fullCourse = AppData.Catalog.FirstOrDefault(c => c.Title == course.Title);
+                if (fullCourse == null)
+                {
+                    MessageBox.Show("Курс не найден");
+                    return;
+                }
+
+                var form = new CursRead(fullCourse);
+                form.Show();
+                this.Hide();
             };
 
             var delete = new Label
@@ -298,7 +319,6 @@ namespace Curs_Bee
                 BackColor = Color.FromArgb(255, 251, 241)
             };
 
-            // Обложка
             var cover = new PictureBox
             {
                 Width = coverW,
@@ -447,6 +467,13 @@ namespace Curs_Bee
         private void SettingsBut_Click(object sender, EventArgs e)
         {
             var login = new SettingsWindow();
+            login.Show();
+            this.Hide();
+        }
+
+        private void CreateCurs_Click(object sender, EventArgs e)
+        {
+            var login = new CursRedact();
             login.Show();
             this.Hide();
         }

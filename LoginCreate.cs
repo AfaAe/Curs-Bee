@@ -185,7 +185,12 @@ namespace Curs_Bee
                 }
 
                 AppData.Login(user);
-                new Catalog().Show();
+
+                if (user.RoleName == "Администратор")
+                    new AdminPanel().Show();
+                else
+                    new Catalog().Show();
+
                 this.Hide();
             }
             else
@@ -214,7 +219,7 @@ namespace Curs_Bee
                 AppData.Login(newUser);
 
                 new Catalog().Show();
-                this.Close();
+                this.Hide();
             }
         }
         private void label5_Click(object sender, EventArgs e)
@@ -228,7 +233,7 @@ namespace Curs_Bee
         {
             base.OnFormClosed(e);
             foreach (Form f in Application.OpenForms.Cast<Form>().ToList())
-                if (f is Catalog || f is SettingsWindow) f.Close();
+                if (f is Catalog || f is SettingsWindow || f is AdminPanel) f.Close();
         }
     }
 }

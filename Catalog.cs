@@ -1,6 +1,4 @@
 using Curs_Bee;
-using Microsoft.VisualBasic.ApplicationServices;
-using System.Diagnostics.Eventing.Reader;
 using System.Drawing.Drawing2D;
 using System.Net.Http;
 
@@ -32,12 +30,16 @@ namespace Curs_Bee
             textBox1.Text = "Поиск";
             textBox1.ForeColor = Color.FromArgb(181, 171, 162);
             this.ActiveControl = null;
+
             MakeCircle(AvatarPic);
             AvatarPic.Resize += (s, e) => MakeCircle(AvatarPic);
+
             DrawBorder(FilterPanel, Color.FromArgb(50, 15, 3), 10);
             Round(button1, 25);
+
             Triangle1.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
             Triangle2.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
+
             DrawBorder(NotificationPanel, Color.FromArgb(50, 15, 3), 10);
             NotificationPanel.HorizontalScroll.Enabled = false;
             NotificationPanel.HorizontalScroll.Visible = false;
@@ -135,9 +137,7 @@ namespace Curs_Bee
                 using var temp = Image.FromStream(ms);
                 AvatarPic.Image = new Bitmap(temp);
             }
-            catch
-            {
-            }
+            catch { }
         }
 
         private void MakeCircle(PictureBox box)
@@ -149,19 +149,12 @@ namespace Curs_Bee
 
         private void pictureBox1_Click(object sender, EventArgs e)
         {
-            if (FilterPanel.Visible == false)
-            {
-                FilterPanel.Visible = true;
-            }
-            else
-            {
-                FilterPanel.Visible = false;
-            }
+            FilterPanel.Visible = !FilterPanel.Visible;
         }
 
         private void Bellpic_Click(object sender, EventArgs e)
         {
-            if (NotificationPanel.Visible == false)
+            if (!NotificationPanel.Visible)
             {
                 LoadNotifications();
                 NotificationPanel.Visible = true;
@@ -174,37 +167,19 @@ namespace Curs_Bee
 
         private void CategoryPanel_Click(object sender, EventArgs e)
         {
-            if (checkedListBox1.Visible == false)
-            {
-                checkedListBox1.Visible = true;
-                Triangle1.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
-                Triangle1.Refresh();
-            }
-            else
-            {
-                checkedListBox1.Visible = false;
-                Triangle1.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
-                Triangle1.Refresh();
-            }
+            checkedListBox1.Visible = !checkedListBox1.Visible;
+            Triangle1.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
+            Triangle1.Refresh();
         }
 
         private void LvlPanel_Click(object sender, EventArgs e)
         {
-            if (checkedListBox2.Visible == false)
-            {
-                checkedListBox2.Visible = true;
-                Triangle2.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
-                Triangle2.Refresh();
-            }
-            else
-            {
-                checkedListBox2.Visible = false;
-                Triangle2.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
-                Triangle2.Refresh();
-            }
+            checkedListBox2.Visible = !checkedListBox2.Visible;
+            Triangle2.Image.RotateFlip(RotateFlipType.RotateNoneFlipY);
+            Triangle2.Refresh();
         }
 
-        //Создание карточек курсов
+        // Курсы
         private Panel CreateCourseCard(CourseCard course)
         {
             int coverW = 320;
@@ -226,9 +201,17 @@ namespace Curs_Bee
                 Location = new Point(0, 0),
                 SizeMode = PictureBoxSizeMode.StretchImage,
                 BackColor = Color.FromArgb(230, 230, 230),
-                Image = Properties.Resources.CursBee_logoWithStroke
+                Image = Properties.Resources.CursBee_logoWithStroke,
+                Cursor = Cursors.Hand
             };
             _ = LoadCover(cover, course.CoverUrl);
+
+            cover.Click += (s, e) =>
+            {
+                var form = new CursRead(course);
+                form.Show();
+                this.Hide();
+            };
 
             var title = new Label
             {
@@ -288,9 +271,7 @@ namespace Curs_Bee
                 using var temp = Image.FromStream(ms);
                 box.Image = new Bitmap(temp);
             }
-            catch
-            {
-            }
+            catch { }
         }
 
         private void LoadCourses()
@@ -301,13 +282,11 @@ namespace Curs_Bee
 
             CoursesFlow.SuspendLayout();
             foreach (var course in courses)
-            {
                 CoursesFlow.Controls.Add(CreateCourseCard(course));
-            }
             CoursesFlow.ResumeLayout();
         }
 
-        //Уведомления
+        // Уведомления
         private void LoadNotifications()
         {
             NotificationPanel.Controls.Clear();
@@ -376,7 +355,6 @@ namespace Curs_Bee
             }
         }
 
-        //Это чтоб данные перенесли в интерфейс
         private void LoadDataSettings()
         {
             checkedListBox1.Items.Clear();
@@ -384,11 +362,8 @@ namespace Curs_Bee
 
             checkedListBox2.Items.Clear();
             foreach (int level in Lvls)
-            {
                 checkedListBox2.Items.Add(level.ToString());
-            }
         }
-
 
         private void button1_Click(object sender, EventArgs e)
         {
@@ -459,13 +434,16 @@ namespace Curs_Bee
         {
             base.OnFormClosed(e);
             foreach (Form f in Application.OpenForms.Cast<Form>().ToList())
-                if (f is LoginCreate || f is StudentCabinet) f.Close();
+                if (f is LoginCreate || f is StudentCabinet || f is CursRead) f.Close();
         }
 
         private void AvatarPic_Click(object sender, EventArgs e)
         {
             var user = AppData.CurrentUser;
-            if (user.RoleName == "Преподаватель")
+
+            if (user.RoleName == "Администратор")
+                new AdminPanel().Show();
+            else if (user.RoleName == "Преподаватель")
                 new ProfCabinet().Show();
             else
                 new StudentCabinet().Show();

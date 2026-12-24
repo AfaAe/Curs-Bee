@@ -69,6 +69,7 @@
             Newpassword = new TextBox();
             panel15 = new Panel();
             Oldpassword = new TextBox();
+            button5 = new Button();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)AvatarPic).BeginInit();
             panel2.SuspendLayout();
@@ -98,7 +99,7 @@
             panel1.Controls.Add(label2);
             panel1.Location = new Point(2, 0);
             panel1.Name = "panel1";
-            panel1.Size = new Size(377, 1345);
+            panel1.Size = new Size(377, 1361);
             panel1.TabIndex = 0;
             // 
             // label1
@@ -106,7 +107,7 @@
             label1.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             label1.Font = new Font("Sylfaen", 15F);
             label1.ForeColor = Color.FromArgb(255, 251, 241);
-            label1.Location = new Point(115, 1257);
+            label1.Location = new Point(115, 1273);
             label1.Name = "label1";
             label1.Size = new Size(114, 79);
             label1.TabIndex = 8;
@@ -212,6 +213,7 @@
             // panel2
             // 
             panel2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            panel2.Controls.Add(button5);
             panel2.Controls.Add(panel6);
             panel2.Controls.Add(label3);
             panel2.Controls.Add(label5);
@@ -226,7 +228,7 @@
             panel2.Controls.Add(AvatarPic);
             panel2.Location = new Point(397, 0);
             panel2.Name = "panel2";
-            panel2.Size = new Size(1247, 1205);
+            panel2.Size = new Size(1206, 1205);
             panel2.TabIndex = 2;
             panel2.Visible = false;
             // 
@@ -590,6 +592,23 @@
             Oldpassword.Enter += Oldpassword_Enter;
             Oldpassword.Leave += Oldpassword_Leave;
             // 
+            // button5
+            // 
+            button5.BackColor = Color.FromArgb(50, 15, 3);
+            button5.FlatAppearance.BorderSize = 0;
+            button5.FlatAppearance.MouseDownBackColor = Color.FromArgb(50, 15, 3);
+            button5.FlatAppearance.MouseOverBackColor = Color.FromArgb(50, 15, 3);
+            button5.FlatStyle = FlatStyle.Flat;
+            button5.Font = new Font("Sylfaen", 18F);
+            button5.ForeColor = Color.FromArgb(255, 251, 241);
+            button5.Location = new Point(460, 977);
+            button5.Name = "button5";
+            button5.Size = new Size(361, 70);
+            button5.TabIndex = 21;
+            button5.Text = "Выйти из аккаунта";
+            button5.UseVisualStyleBackColor = false;
+            button5.Click += button5_Click;
+            // 
             // SettingsWindow
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
@@ -674,5 +693,6 @@
         private Panel panel15;
         private TextBox Oldpassword;
         private Label label7;
+        private Button button5;
     }
 }

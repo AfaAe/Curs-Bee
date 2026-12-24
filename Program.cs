@@ -40,6 +40,7 @@ namespace Curs_Bee
         public int Complexity { get; set; } = 1;
         public double Rating { get; set; } = 0.0;
         public string AuthorName { get; set; } = "";
+        public string StatusTitle { get; set; } = "На модерации";
         public List<Module> Lessons { get; set; } = new List<Module>();
     }
 
@@ -93,6 +94,7 @@ namespace Curs_Bee
         public int Num { get; set; }
         public string Title { get; set; } = "";
         public int TimeMinutes { get; set; }
+        public string TextContent { get; set; } = "";
     }
 
     public class TextContent
@@ -142,6 +144,8 @@ namespace Curs_Bee
         public static List<int> Levels = new List<int> { 1, 2, 3, 4, 5 };
         public static List<NotificationItem> Notifications = new List<NotificationItem>();
 
+        public static List<(int StudentId, int LessonId)> CompletedLessons = new List<(int, int)>();
+
         public static User Guest { get; } = new User
         {
             Id = 0,
@@ -178,6 +182,14 @@ namespace Curs_Bee
                     RoleName = "Студент", GroupName = "ПИ-21",
                     Interests = "Дизайн",
                     AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg"
+                },
+                new User
+                {
+                    Id = 3, Login = "admin", Name = "Администратор",
+                    Email = "admin@mail.ru", Password = "1234",
+                    RoleName = "Администратор", GroupName = "",
+                    Interests = "",
+                    AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg"
                 }
             });
 
@@ -187,69 +199,162 @@ namespace Curs_Bee
             Catalog.Clear();
             Catalog.AddRange(new[]
             {
-                new CourseCard { Id = 1, Title = "Основы C#", Description = "Базовый курс по C#", CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg", CategoryTitle = "Программирование", Complexity = 1, Rating = 4.5, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 2, Title = "Figma с нуля", Description = "Интерфейсы в Figma", CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg", CategoryTitle = "Дизайн", Complexity = 2, Rating = 4.8, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 3, Title = "Python для начинающих", Description = "Синтаксис и основы Python", CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", CategoryTitle = "Программирование", Complexity = 1, Rating = 4.2, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 4, Title = "Excel: формулы и таблицы", Description = "Практика работы с таблицами", CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", CategoryTitle = "Эксель", Complexity = 2, Rating = 4.0, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 5, Title = "SQL и базы данных", Description = "Запросы и проектирование", CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg", CategoryTitle = "Программирование", Complexity = 3, Rating = 4.6, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 6, Title = "UX/UI дизайн", Description = "Проектирование интерфейсов", CoverUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", CategoryTitle = "Дизайн", Complexity = 2, Rating = 4.7, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 7, Title = "HTML и CSS", Description = "Вёрстка страниц", CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", CategoryTitle = "Программирование", Complexity = 1, Rating = 4.1, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 8, Title = "Excel: сводные таблицы", Description = "Анализ данных", CoverUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", CategoryTitle = "Эксель", Complexity = 3, Rating = 3.9, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 9, Title = "Алгоритмы и структуры данных", Description = "Теория и практика", CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg", CategoryTitle = "Программирование", Complexity = 4, Rating = 4.9, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 10, Title = "Графический дизайн", Description = "Композиция и цвет", CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", CategoryTitle = "Дизайн", Complexity = 1, Rating = 4.3, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 11, Title = "Excel: макросы", Description = "Автоматизация в Excel", CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg", CategoryTitle = "Эксель", Complexity = 4, Rating = 4.4, AuthorName = "Иван Преподавателей" },
-                new CourseCard { Id = 12, Title = "C#: ООП и паттерны", Description = "Продвинутый C#", CoverUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", CategoryTitle = "Программирование", Complexity = 5, Rating = 4.8, AuthorName = "Иван Преподавателей" }
+                new CourseCard
+                {
+                    Id = 1, Title = "Основы C#", Description = "Базовый курс по C#",
+                    CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg",
+                    CategoryTitle = "Программирование", Complexity = 1,
+                    Rating = 4.5, AuthorName = "Иван Преподавателей",
+                    StatusTitle = "Одобрен",
+                    Lessons = new List<Module>
+                    {
+                        new Module
+                        {
+                            Id = 1, Num = 1, Title = "Введение",
+                            Lessons = new List<Lesson>
+                            {
+                                new Lesson
+                                {
+                                    Id = 101, Num = 1, Title = "Что такое C#", TimeMinutes = 10,
+                                    TextContent = "C# - современный объектно-ориентированный язык программирования от Microsoft. Он используется для создания приложений Windows, игр (Unity), веб-сервисов и многого другого."
+                                },
+                                new Lesson
+                                {
+                                    Id = 102, Num = 2, Title = "Установка среды", TimeMinutes = 15,
+                                    TextContent = "Для работы с C# установите Visual Studio. Скачайте Community-версию с официального сайта Microsoft и выберите рабочую нагрузку \"Разработка классических приложений .NET\"."
+                                }
+                            }
+                        },
+                        new Module
+                        {
+                            Id = 2, Num = 2, Title = "Основы синтаксиса",
+                            Lessons = new List<Lesson>
+                            {
+                                new Lesson
+                                {
+                                    Id = 103, Num = 1, Title = "Переменные", TimeMinutes = 12,
+                                    TextContent = "Переменная - это именованная область памяти для хранения данных. В C# переменные объявляются с указанием типа: int x = 10; string name = \"Иван\";"
+                                },
+                                new Lesson
+                                {
+                                    Id = 104, Num = 2, Title = "Условия", TimeMinutes = 14,
+                                    TextContent = ""
+                                }
+                            }
+                        }
+                    }
+                },
+                new CourseCard
+                {
+                    Id = 2, Title = "Figma с нуля", Description = "Интерфейсы в Figma",
+                    CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg",
+                    CategoryTitle = "Дизайн", Complexity = 2,
+                    Rating = 4.8, AuthorName = "Иван Преподавателей",
+                    StatusTitle = "Одобрен",
+                    Lessons = new List<Module>
+                    {
+                        new Module
+                        {
+                            Id = 3, Num = 1, Title = "Знакомство",
+                            Lessons = new List<Lesson>
+                            {
+                                new Lesson
+                                {
+                                    Id = 201, Num = 1, Title = "Интерфейс", TimeMinutes = 8,
+                                    TextContent = "Figma - облачный редактор интерфейсов. Слева расположены слои и страницы, в центре - холст, справа - свойства выбранного объекта."
+                                },
+                                new Lesson
+                                {
+                                    Id = 202, Num = 2, Title = "Фреймы", TimeMinutes = 12,
+                                    TextContent = "Фрейм - это контейнер для элементов интерфейса. Создайте фрейм под размер экрана (например, 1440x1024) и размещайте внутри него компоненты."
+                                }
+                            }
+                        }
+                    }
+                },
+                new CourseCard
+                {
+                    Id = 3, Title = "Python для начинающих", Description = "Синтаксис и основы Python",
+                    CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg",
+                    CategoryTitle = "Программирование", Complexity = 1,
+                    Rating = 4.2, AuthorName = "Иван Преподавателей",
+                    StatusTitle = "На модерации"
+                },
+                new CourseCard
+                {
+                    Id = 4, Title = "Excel: формулы и таблицы", Description = "Практика работы с таблицами",
+                    CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg",
+                    CategoryTitle = "Эксель", Complexity = 2,
+                    Rating = 4.0, AuthorName = "Иван Преподавателей",
+                    StatusTitle = "На модерации"
+                },
+                new CourseCard
+                {
+                    Id = 5, Title = "SQL и базы данных", Description = "Запросы и проектирование",
+                    CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg",
+                    CategoryTitle = "Программирование", Complexity = 3,
+                    Rating = 4.6, AuthorName = "Иван Преподавателей",
+                    StatusTitle = "На модерации"
+                },
+                new CourseCard
+                {
+                    Id = 6, Title = "UX/UI дизайн", Description = "Проектирование интерфейсов",
+                    CoverUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg",
+                    CategoryTitle = "Дизайн", Complexity = 2,
+                    Rating = 4.7, AuthorName = "Иван Преподавателей",
+                    StatusTitle = "Одобрен"
+                }
             });
 
             TeacherCourses.Clear();
             TeacherCourses.AddRange(new[]
             {
-    new TeacherCourse
-    {
-        Id = 1, ProfId = 1,
-        Title = "Основы C#",
-        CategoryTitle = "Программирование",
-        Complexity = 1,
-        CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg",
-        StudentsCount = 4
-    },
-    new TeacherCourse
-    {
-        Id = 2, ProfId = 1,
-        Title = "Figma с нуля",
-        CategoryTitle = "Дизайн",
-        Complexity = 2,
-        CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg",
-        StudentsCount = 3
-    },
-    new TeacherCourse
-    {
-        Id = 3, ProfId = 1,
-        Title = "Python для начинающих",
-        CategoryTitle = "Программирование",
-        Complexity = 1,
-        CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg",
-        StudentsCount = 3
-    },
-    new TeacherCourse
-    {
-        Id = 4, ProfId = 1,
-        Title = "SQL и базы данных",
-        CategoryTitle = "Программирование",
-        Complexity = 3,
-        CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg",
-        StudentsCount = 2
-    },
-    new TeacherCourse
-    {
-        Id = 5, ProfId = 1,
-        Title = "Excel: формулы и таблицы",
-        CategoryTitle = "Эксель",
-        Complexity = 2,
-        CoverUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg",
-        StudentsCount = 2
-    }
-});
+                new TeacherCourse
+                {
+                    Id = 1, ProfId = 1,
+                    Title = "Основы C#",
+                    CategoryTitle = "Программирование",
+                    Complexity = 1,
+                    CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg",
+                    StudentsCount = 4
+                },
+                new TeacherCourse
+                {
+                    Id = 2, ProfId = 1,
+                    Title = "Figma с нуля",
+                    CategoryTitle = "Дизайн",
+                    Complexity = 2,
+                    CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg",
+                    StudentsCount = 3
+                },
+                new TeacherCourse
+                {
+                    Id = 3, ProfId = 1,
+                    Title = "Python для начинающих",
+                    CategoryTitle = "Программирование",
+                    Complexity = 1,
+                    CoverUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg",
+                    StudentsCount = 3
+                },
+                new TeacherCourse
+                {
+                    Id = 4, ProfId = 1,
+                    Title = "SQL и базы данных",
+                    CategoryTitle = "Программирование",
+                    Complexity = 3,
+                    CoverUrl = "https://i.pinimg.com/736x/11/d2/74/11d2745b0f6744462c6a401fae444b7b.jpg",
+                    StudentsCount = 2
+                },
+                new TeacherCourse
+                {
+                    Id = 5, ProfId = 1,
+                    Title = "Excel: формулы и таблицы",
+                    CategoryTitle = "Эксель",
+                    Complexity = 2,
+                    CoverUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg",
+                    StudentsCount = 2
+                }
+            });
 
             StudentCourses.Clear();
             StudentCourses.AddRange(new[]
@@ -298,51 +403,43 @@ namespace Curs_Bee
                     Text = "Хорошо, но маловато практики. Хотелось бы больше заданий по прототипам.",
                     Date = new DateTime(2025, 5, 2),
                     StatusTitle = "На модерации"
+                },
+                new Review
+                {
+                    Id = 3, StudentId = 2,
+                    CourseTitle = "Python для начинающих",
+                    StudentName = "Анна Студентова",
+                    Mark = 10,
+                    Text = "Идеально для старта. Всё разложено по полочкам, много примеров.",
+                    Date = new DateTime(2025, 5, 3),
+                    StatusTitle = "На модерации"
                 }
             });
 
             Students.Clear();
             Students.AddRange(new[]
             {
-    // Курс 1 — Основы C#
-    new StudentProgress { StudentId = 2, CourseId = 1, Name = "Анна Студентова",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 50 },
-    new StudentProgress { StudentId = 3, CourseId = 1, Name = "Иван Иванов",
-        AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", ProgressPercent = 70 },
-    new StudentProgress { StudentId = 4, CourseId = 1, Name = "Пётр Петров",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 65 },
-    new StudentProgress { StudentId = 5, CourseId = 1, Name = "Мария Смирнова",
-        AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", ProgressPercent = 30 },
+                new StudentProgress
+                {
+                    StudentId = 2, CourseId = 1, Name = "Анна Студентова",
+                    AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg",
+                    ProgressPercent = 50
+                },
+                new StudentProgress
+                {
+                    StudentId = 3, CourseId = 1, Name = "Иван Иванов",
+                    AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg",
+                    ProgressPercent = 70
+                },
+                new StudentProgress
+                {
+                    StudentId = 2, CourseId = 2, Name = "Анна Студентова",
+                    AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg",
+                    ProgressPercent = 20
+                }
+            });
 
-    // Курс 2 — Figma с нуля
-    new StudentProgress { StudentId = 2, CourseId = 2, Name = "Анна Студентова",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 20 },
-    new StudentProgress { StudentId = 6, CourseId = 2, Name = "Олег Кузнецов",
-        AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", ProgressPercent = 45 },
-    new StudentProgress { StudentId = 7, CourseId = 2, Name = "Елена Васильева",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 80 },
-
-    // Курс 3 — Python для начинающих
-    new StudentProgress { StudentId = 2, CourseId = 3, Name = "Анна Студентова",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 0 },
-    new StudentProgress { StudentId = 8, CourseId = 3, Name = "Дмитрий Орлов",
-        AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", ProgressPercent = 100 },
-    new StudentProgress { StudentId = 9, CourseId = 3, Name = "Светлана Ким",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 55 },
-
-    // Курс 4 — SQL и базы данных
-    new StudentProgress { StudentId = 2, CourseId = 4, Name = "Анна Студентова",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 35 },
-    new StudentProgress { StudentId = 10, CourseId = 4, Name = "Максим Тимофеев",
-        AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", ProgressPercent = 90 },
-
-    // Курс 5 — Excel: формулы и таблицы
-    new StudentProgress { StudentId = 2, CourseId = 5, Name = "Анна Студентова",
-        AvatarUrl = "https://i.pinimg.com/736x/ff/f1/c7/fff1c763c2b17d11187268cb7e542dec.jpg", ProgressPercent = 100 },
-    new StudentProgress { StudentId = 11, CourseId = 5, Name = "Ольга Захарова",
-        AvatarUrl = "https://i.pinimg.com/736x/ab/5a/77/ab5a77432bc4ccf5b4cf13529f4594d1.jpg", ProgressPercent = 25 }
-});
-
+            CompletedLessons.Clear();
             CurrentUser = Guest;
         }
 
@@ -384,6 +481,11 @@ namespace Curs_Bee
                 q = q.Where(c => complexities.Contains(c.Complexity));
 
             return q.ToList();
+        }
+
+        public static CourseCard GetCourseById(int id)
+        {
+            return Catalog.FirstOrDefault(c => c.Id == id);
         }
 
         public static List<NotificationItem> GetNotificationsForCurrentUser()
@@ -443,6 +545,32 @@ namespace Curs_Bee
         public static List<StudentProgress> GetStudentsByCourse(int courseId)
         {
             return Students.Where(s => s.CourseId == courseId).ToList();
+        }
+
+        public static List<CourseCard> GetPendingCourses()
+        {
+            return Catalog.Where(c => c.StatusTitle == "На модерации").ToList();
+        }
+
+        public static List<Review> GetPendingReviews()
+        {
+            return Reviews.Where(r => r.StatusTitle == "На модерации").ToList();
+        }
+
+        public static List<Review> GetApprovedReviewsForCourse(string courseTitle)
+        {
+            return Reviews.Where(r => r.CourseTitle == courseTitle && r.StatusTitle == "Одобрен").ToList();
+        }
+
+        public static bool IsLessonCompleted(int studentId, int lessonId)
+        {
+            return CompletedLessons.Any(x => x.StudentId == studentId && x.LessonId == lessonId);
+        }
+
+        public static void MarkLessonCompleted(int studentId, int lessonId)
+        {
+            if (!IsLessonCompleted(studentId, lessonId))
+                CompletedLessons.Add((studentId, lessonId));
         }
     }
 }

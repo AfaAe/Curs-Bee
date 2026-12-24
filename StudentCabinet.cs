@@ -1,8 +1,6 @@
 using Curs_Bee;
-using System.Diagnostics.Eventing.Reader;
 using System.Drawing.Drawing2D;
 using System.Net.Http;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Curs_Bee
 {
@@ -12,11 +10,11 @@ namespace Curs_Bee
         {
             InitializeComponent();
             Round(SettingsBut, 25);
-            Round(CreateCurs, 25);
             this.Resize += (s, e) => LayoutTabs();
             this.Shown += (s, e) => LayoutTabs();
             LayoutTabs();
             LoadUserInfo();
+
             ReviewsButton.ForeColor = Color.FromArgb(181, 171, 162);
             ReviewsButton.BackColor = Color.FromArgb(255, 251, 241);
             CoursesButton.ForeColor = Color.FromArgb(255, 251, 241);
@@ -39,15 +37,16 @@ namespace Curs_Bee
 
         private void label2_Click(object sender, EventArgs e)
         {
-            var login = new Catalog();
-            login.Show();
+            var catalog = new Catalog();
+            catalog.Show();
             this.Hide();
         }
+
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
             foreach (Form f in Application.OpenForms.Cast<Form>().ToList())
-                if (f is Catalog || f is SettingsWindow) f.Close();
+                if (f is Catalog || f is SettingsWindow || f is CursRead) f.Close();
         }
 
         private void CoursesButton_Click(object sender, EventArgs e)
@@ -56,6 +55,7 @@ namespace Curs_Bee
             ReviewsButton.BackColor = Color.FromArgb(255, 251, 241);
             CoursesButton.ForeColor = Color.FromArgb(255, 251, 241);
             CoursesButton.BackColor = Color.FromArgb(181, 171, 162);
+
             ContentPanel.Controls.Clear();
             LoadMyCourses();
         }
@@ -66,6 +66,7 @@ namespace Curs_Bee
             CoursesButton.BackColor = Color.FromArgb(255, 251, 241);
             ReviewsButton.ForeColor = Color.FromArgb(255, 251, 241);
             ReviewsButton.BackColor = Color.FromArgb(181, 171, 162);
+
             ContentPanel.Controls.Clear();
             LoadMyReviews();
         }
@@ -161,6 +162,7 @@ namespace Curs_Bee
 
             ContentPanel.ResumeLayout();
         }
+
         private Panel CreateStudentCourseRow(StudentCourse course)
         {
             int rowW = this.ClientSize.Width - 100;
@@ -177,7 +179,6 @@ namespace Curs_Bee
                 BackColor = Color.FromArgb(255, 251, 241)
             };
 
-            // Обложка
             var cover = new PictureBox
             {
                 Width = coverW,
@@ -236,6 +237,16 @@ namespace Curs_Bee
             };
             go.Click += (s, e) =>
             {
+                var fullCourse = AppData.GetCourseById(course.Id);
+                if (fullCourse == null)
+                {
+                    MessageBox.Show("Курс не найден");
+                    return;
+                }
+
+                var form = new CursRead(fullCourse);
+                form.Show();
+                this.Hide();
             };
 
             var delete = new Label
@@ -247,7 +258,6 @@ namespace Curs_Bee
                 Cursor = Cursors.Hand,
                 TextAlign = ContentAlignment.MiddleRight
             };
-
             delete.Location = new Point(row.Width - delete.PreferredWidth - 20, 20);
             delete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
@@ -314,6 +324,12 @@ namespace Curs_Bee
             course.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             course.Click += (s, e) =>
             {
+                var fullCourse = AppData.Catalog.FirstOrDefault(c => c.Title == r.CourseTitle);
+                if (fullCourse == null) return;
+
+                var form = new CursRead(fullCourse);
+                form.Show();
+                this.Hide();
             };
 
             var text = new Label
@@ -365,19 +381,23 @@ namespace Curs_Bee
                 Margin = new Padding(0, 5, 0, 5)
             };
         }
+
         private async Task LoadCover(PictureBox box, string url)
         {
             if (string.IsNullOrWhiteSpace(url)) return;
+
             try
             {
                 using var client = new HttpClient();
                 byte[] data = await client.GetByteArrayAsync(url);
+
                 using var ms = new MemoryStream(data);
                 using var temp = Image.FromStream(ms);
                 box.Image = new Bitmap(temp);
             }
             catch { }
         }
+
         private void StudentCabinet_Load(object sender, EventArgs e)
         {
             LoadMyCourses();
@@ -385,8 +405,8 @@ namespace Curs_Bee
 
         private void SettingsBut_Click(object sender, EventArgs e)
         {
-            var login = new SettingsWindow();
-            login.Show();
+            var settings = new SettingsWindow();
+            settings.Show();
             this.Hide();
         }
     }

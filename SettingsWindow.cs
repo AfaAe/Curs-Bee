@@ -20,6 +20,7 @@ namespace Curs_Bee
             Round(DeleteAccount, 25);
             Round(button4, 25);
             Round(button6, 25);
+            Round(button5, 25);
 
             avatar_url.Text = "Ссылка";
             avatar_url.ForeColor = Color.FromArgb(181, 171, 162);
@@ -518,6 +519,19 @@ namespace Curs_Bee
             label7.ForeColor = Color.FromArgb(80, 150, 80);
             label7.Visible = true;
             label7.BringToFront();
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("Выйти из аккаунта?", "Выход",
+            MessageBoxButtons.YesNo) != DialogResult.Yes)
+                return;
+
+            AppData.Logout();
+
+            var login = new LoginCreate();
+            login.Show();
+            this.Hide();
         }
     }
 }

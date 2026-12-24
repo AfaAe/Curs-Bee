@@ -201,6 +201,7 @@
             CreateCurs.TabIndex = 9;
             CreateCurs.Text = "Создать курс";
             CreateCurs.UseVisualStyleBackColor = false;
+            CreateCurs.Click += CreateCurs_Click;
             // 
             // SettingsBut
             // 

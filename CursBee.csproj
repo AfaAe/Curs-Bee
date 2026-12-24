@@ -10,6 +10,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Update="CursRedact.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="CursRead.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="AdminPanel.cs" />
     <Compile Update="SettingsWindow.cs">
       <SubType>Form</SubType>
     </Compile>

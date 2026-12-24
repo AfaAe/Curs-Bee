@@ -39,7 +39,6 @@
             panel4 = new Panel();
             CoursesButton = new Button();
             ReviewsButton = new Button();
-            CreateCurs = new Button();
             SettingsBut = new Button();
             Interests = new Label();
             role = new Label();
@@ -124,7 +123,6 @@
             panel2.Controls.Add(panel4);
             panel2.Controls.Add(CoursesButton);
             panel2.Controls.Add(ReviewsButton);
-            panel2.Controls.Add(CreateCurs);
             panel2.Controls.Add(SettingsBut);
             panel2.Controls.Add(Interests);
             panel2.Controls.Add(role);
@@ -185,22 +183,6 @@
             ReviewsButton.Text = "Отзывы";
             ReviewsButton.UseVisualStyleBackColor = false;
             ReviewsButton.Click += ReviewsButton_Click;
-            // 
-            // CreateCurs
-            // 
-            CreateCurs.BackColor = Color.FromArgb(50, 15, 3);
-            CreateCurs.FlatAppearance.BorderSize = 0;
-            CreateCurs.FlatAppearance.MouseDownBackColor = Color.FromArgb(50, 15, 3);
-            CreateCurs.FlatAppearance.MouseOverBackColor = Color.FromArgb(50, 15, 3);
-            CreateCurs.FlatStyle = FlatStyle.Flat;
-            CreateCurs.Font = new Font("Sylfaen", 18F);
-            CreateCurs.ForeColor = Color.FromArgb(255, 251, 241);
-            CreateCurs.Location = new Point(57, 383);
-            CreateCurs.Name = "CreateCurs";
-            CreateCurs.Size = new Size(312, 70);
-            CreateCurs.TabIndex = 9;
-            CreateCurs.Text = "Создать курс";
-            CreateCurs.UseVisualStyleBackColor = false;
             // 
             // SettingsBut
             // 
@@ -337,7 +319,6 @@
         private Label Interests;
         private Button ReviewsButton;
         private Button CoursesButton;
-        private Button CreateCurs;
         private Panel panel3;
         private Panel panel4;
         private FlowLayoutPanel ContentPanel;
