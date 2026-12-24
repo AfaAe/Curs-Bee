@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 
 from db import (
     engine, roles, users, category, catalog, modules,
-    lessons, texts, images, reviews, status, enrollments, progress
+    lessons, texts, reviews, status, enrollments, progress
 )
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
@@ -30,11 +30,17 @@ class RegisterRequest(BaseModel):
     password: str = Field(..., min_length=6)
     group_name: str = ""
     interests: Optional[str] = None
+    user_image: Optional[str] = None
+
 
 
 class LoginRequest(BaseModel):
     login_or_email: str
     password: str
+
+class AvatarUpdate(BaseModel):
+    user_image: Optional[str] = None
+
 
 
 class CourseCreate(BaseModel):
@@ -186,7 +192,9 @@ def register(data: RegisterRequest):
             role_id=role_id,
             date=datetime.now(),
             group_name=data.group_name,
-            interests=data.interests
+            interests=data.interests,
+            user_image=data.user_image
+
         )
         db.add(new_user)
         db.commit()
@@ -236,7 +244,7 @@ def get_courses(
     order: str = Query("asc")
 ):
     with SessionLocal() as db:
-        q = db.query(catalog)
+        q = db.query(catalog).filter(catalog.mod_status == 1)  
         if search:
             pat = f"%{search}%"
             q = q.filter((catalog.curs_name.ilike(pat)) | (catalog.curs_desc.ilike(pat)))
@@ -302,14 +310,12 @@ def get_course_details(curs_id: int, stud_id: Optional[int] = None):
             lessons_out = []
             for l in les_list:
                 txt = db.query(texts).filter(texts.lesson_id == l.id).first()
-                imgs = [i.image_url for i in db.query(images).filter(images.lesson_id == l.id).all() if i.image_url]
                 lessons_out.append({
                     "id": l.id,
                     "num": l.num,
                     "title": l.title,
                     "time_minutes": l.time_minutes,
-                                        "content": txt.content if txt else "",
-                    "images": imgs,
+                    "content": txt.content if txt else "",
                     "is_completed": l.id in done_ids
                 })
             program.append({
@@ -464,7 +470,7 @@ def professor_courses(prof_id: int):
 @app.post("/courses", tags=["Преподаватель"])
 def create_course(data: CourseCreate):
     with SessionLocal() as db:
-        c = catalog(**data.model_dump(), rating=0.0)
+        c = catalog(**data.model_dump(), rating=0.0, mod_status=0)
         db.add(c)
         db.commit()
         db.refresh(c)
@@ -596,7 +602,7 @@ def admin_change_role(user_id: int, data: RoleUpdate):
     with SessionLocal() as db:
         u = db.query(users).filter(users.id == user_id).first()
         if not u:
-                        raise HTTPException(status_code=404, detail="Пользователь не найден")
+            raise HTTPException(status_code=404, detail="Пользователь не найден")
         u.role_id = data.role_id
         db.commit()
         return {"message": "Роль обновлена"}
@@ -633,6 +639,20 @@ def admin_delete_category(cat_id: int):
         db.commit()
         return {"message": "Категория удалена"}
 
+@app.get("/admin/courses", tags=["Администратор"])
+def admin_get_courses():
+    with SessionLocal() as db:
+        return db.query(catalog).all()
+
+@app.patch("/admin/courses/{curs_id}/moderate", tags=["Администратор"])
+def admin_moderate_course(curs_id: int, mod_status: int = Query(..., ge=0, le=2)):
+    with SessionLocal() as db:
+        c = db.query(catalog).filter(catalog.id == curs_id).first()
+        if not c:
+            raise HTTPException(status_code=404, detail="Курс не найден")
+        c.mod_status = mod_status
+        db.commit()
+        return {"message": "Статус курса обновлён"}
 
 @app.get("/admin/reviews", tags=["Администратор"])
 def admin_get_reviews():
