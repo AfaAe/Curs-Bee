@@ -106,6 +106,7 @@ namespace Curs_Bee
                 };
                 PanelFlow.Controls.Add(empty);
             }
+
             PanelFlow.Controls.Add(new Panel
             {
                 Width = GetPanelWidth(),
@@ -333,7 +334,6 @@ namespace Curs_Bee
             }
         }
 
-
         private Panel CreateReviewsBlock()
         {
             int blockW = GetPanelWidth();
@@ -366,12 +366,34 @@ namespace Curs_Bee
                 ForeColor = Color.FromArgb(50, 15, 3)
             };
 
+            var markLabel = new Label
+            {
+                Text = "Оценка:",
+                AutoSize = true,
+                Location = new Point(input.Right, 45),
+                Font = new Font("Sylfaen", 12),
+                ForeColor = Color.FromArgb(50, 15, 3)
+            };
+
+            var markBox = new ComboBox
+            {
+                Width = 60,
+                Location = new Point(input.Right + 100, 42),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Sylfaen", 12),
+                BackColor = Color.FromArgb(255, 251, 241),
+                ForeColor = Color.FromArgb(50, 15, 3)
+            };
+            for (int i = 1; i <= 5; i++)
+                markBox.Items.Add(i.ToString());
+            markBox.SelectedIndex = 4;
+
             var publish = new Button
             {
                 Text = "Опубликовать",
                 Width = 180,
                 Height = 40,
-                Location = new Point(input.Right + 15, 45),
+                Location = new Point(input.Right + 15, 85),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(50, 15, 3),
                 ForeColor = Color.FromArgb(255, 251, 241),
@@ -396,13 +418,15 @@ namespace Curs_Bee
                     return;
                 }
 
+                int mark = int.TryParse(markBox.SelectedItem?.ToString(), out var m) ? m : 5;
+
                 AppData.Reviews.Add(new Review
                 {
                     Id = AppData.Reviews.Count > 0 ? AppData.Reviews.Max(r => r.Id) + 1 : 1,
                     StudentId = AppData.CurrentUser.Id,
                     CourseTitle = currentCourse.Title,
                     StudentName = AppData.CurrentUser.Name,
-                    Mark = 0,
+                    Mark = mark,
                     Text = text,
                     Date = DateTime.Now,
                     StatusTitle = "На модерации"
@@ -414,6 +438,8 @@ namespace Curs_Bee
 
             block.Controls.Add(header);
             block.Controls.Add(input);
+            block.Controls.Add(markLabel);
+            block.Controls.Add(markBox);
             block.Controls.Add(publish);
 
             return block;
@@ -456,7 +482,7 @@ namespace Curs_Bee
 
             var mark = new Label
             {
-                Text = $"Оценка: {r.Mark}/10",
+                Text = $"Оценка: {r.Mark}/5",
                 AutoSize = true,
                 Location = new Point(105, 55),
                 Font = new Font("Sylfaen", 12),

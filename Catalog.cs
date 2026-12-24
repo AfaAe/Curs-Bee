@@ -278,7 +278,9 @@ namespace Curs_Bee
         {
             CoursesFlow.Controls.Clear();
 
-            var courses = AppData.Catalog;
+            var courses = AppData.Catalog
+                .Where(c => c.StatusTitle == "Одобрен")
+                .ToList();
 
             CoursesFlow.SuspendLayout();
             foreach (var course in courses)
@@ -374,9 +376,11 @@ namespace Curs_Bee
             var lvls = checkedListBox2.CheckedItems.Cast<string>().Select(int.Parse).ToList();
 
             var filtered = AppData.GetCourses(
-                textBox1.Text == "Поиск" ? null : textBox1.Text,
-                cats,
-                lvls);
+                    textBox1.Text == "Поиск" ? null : textBox1.Text,
+                    cats,
+                    lvls)
+                .Where(c => c.StatusTitle == "Одобрен")
+                .ToList();
 
             CoursesFlow.Controls.Clear();
             CoursesFlow.SuspendLayout();
@@ -412,7 +416,8 @@ namespace Curs_Bee
                 }
 
                 var filtered = AppData.Catalog
-                    .Where(c => c.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
+                    .Where(c => c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
+                             && c.StatusTitle == "Одобрен")
                     .ToList();
 
                 CoursesFlow.Controls.Clear();
